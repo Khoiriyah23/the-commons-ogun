@@ -3,7 +3,9 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import HeroCircle from "@/components/HeroCircle";
 import Why from "@/components/Why";
+import WhyStory from "@/components/WhyStory";
 import Gathering from "@/components/Gathering";
+import GatheringScroll from "@/components/GatheringScroll";
 import Belief from "@/components/Belief";
 import Invitations from "@/components/Invitations";
 import NextUp from "@/components/NextUp";
@@ -18,6 +20,8 @@ const SHOW_GALLERY = false;
 
 // New circle hero. Set to false to bring back the old hero.
 const NEW_HERO = true;
+const NEW_WHY = true;
+const NEW_GATHERING = true;
 
 export default function Home() {
   return (
@@ -26,8 +30,8 @@ export default function Home() {
       <Nav />
       <main>
         {NEW_HERO ? <HeroCircle /> : <Hero />}
-        <Why />
-        <Gathering />
+        {NEW_WHY ? <WhyStory /> : <Why />}
+        {NEW_GATHERING ? <GatheringScroll /> : <Gathering />}
         <Belief />
         <Invitations />
         <NextUp />
