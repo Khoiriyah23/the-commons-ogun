@@ -11,6 +11,7 @@ import BeliefScroll from "@/components/BeliefScroll";
 import Invitations from "@/components/Invitations";
 import InvitationsDoors from "@/components/InvitationsDoors";
 import NextUp from "@/components/NextUp";
+import NextGathering from "@/components/NextGathering";
 import Gallery from "@/components/Gallery";
 import Questions from "@/components/Questions";
 import ClosingCta from "@/components/ClosingCta";
@@ -26,6 +27,7 @@ const NEW_WHY = true;
 const NEW_GATHERING = true;
 const NEW_BELIEF = true;
 const NEW_INVITES = true;
+const NEW_NEXT = true;
 
 export default function Home() {
   return (
@@ -38,7 +40,7 @@ export default function Home() {
         {NEW_GATHERING ? <GatheringScroll /> : <Gathering />}
         {NEW_BELIEF ? <BeliefScroll /> : <Belief />}
         {NEW_INVITES ? <InvitationsDoors overlap={NEW_BELIEF} /> : <Invitations />}
-        <NextUp />
+        {NEW_NEXT ? <NextGathering /> : <NextUp />}
         {SHOW_GALLERY && <Gallery />}
         <Questions />
         <ClosingCta />
