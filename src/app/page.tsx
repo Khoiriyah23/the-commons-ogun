@@ -14,6 +14,7 @@ import NextUp from "@/components/NextUp";
 import NextGathering from "@/components/NextGathering";
 import Gallery from "@/components/Gallery";
 import Questions from "@/components/Questions";
+import QuestionsCircle from "@/components/QuestionsCircle";
 import ClosingCta from "@/components/ClosingCta";
 import ModalHost from "@/components/ModalHost";
 import SiteFooter from "@/components/SiteFooter";
@@ -28,6 +29,7 @@ const NEW_GATHERING = true;
 const NEW_BELIEF = true;
 const NEW_INVITES = true;
 const NEW_NEXT = true;
+const NEW_QUESTIONS = true;
 
 export default function Home() {
   return (
@@ -42,7 +44,7 @@ export default function Home() {
         {NEW_INVITES ? <InvitationsDoors overlap={NEW_BELIEF} /> : <Invitations />}
         {NEW_NEXT ? <NextGathering /> : <NextUp />}
         {SHOW_GALLERY && <Gallery />}
-        <Questions />
+        {NEW_QUESTIONS ? <QuestionsCircle /> : <Questions />}
         <ClosingCta />
       </main>
       <SiteFooter />
