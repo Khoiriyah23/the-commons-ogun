@@ -16,8 +16,10 @@ import Gallery from "@/components/Gallery";
 import Questions from "@/components/Questions";
 import QuestionsCircle from "@/components/QuestionsCircle";
 import ClosingCta from "@/components/ClosingCta";
+import ClosingSeat from "@/components/ClosingSeat";
 import ModalHost from "@/components/ModalHost";
 import SiteFooter from "@/components/SiteFooter";
+import FooterCircle from "@/components/FooterCircle";
 
 // Flip to true after the first gathering, once real photos are in Gallery.tsx
 const SHOW_GALLERY = false;
@@ -30,6 +32,8 @@ const NEW_BELIEF = true;
 const NEW_INVITES = true;
 const NEW_NEXT = true;
 const NEW_QUESTIONS = true;
+const NEW_CLOSING = true;
+const NEW_FOOTER = true;
 
 export default function Home() {
   return (
@@ -45,9 +49,9 @@ export default function Home() {
         {NEW_NEXT ? <NextGathering /> : <NextUp />}
         {SHOW_GALLERY && <Gallery />}
         {NEW_QUESTIONS ? <QuestionsCircle /> : <Questions />}
-        <ClosingCta />
+        {NEW_CLOSING ? <ClosingSeat /> : <ClosingCta />}
       </main>
-      <SiteFooter />
+      {NEW_FOOTER ? <FooterCircle /> : <SiteFooter />}
       <ModalHost />
     </SmoothScroll>
   );
