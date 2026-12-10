@@ -80,6 +80,43 @@ function BackToTop() {
   );
 }
 
+/* Round icon link: clay rises from below on hover, like the buttons */
+function Social({
+  href,
+  label,
+  external = false,
+  children,
+}: {
+  href: string;
+  label: string;
+  external?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      title={label}
+      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      className="group/icon relative grid size-12 place-items-center overflow-hidden rounded-full border border-sand/15 text-sand/70 transition-colors duration-500 hover:border-clay hover:text-sand focus-visible:border-clay focus-visible:text-sand"
+    >
+      <span className="absolute inset-0 translate-y-full rounded-full bg-clay transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/icon:translate-y-0 group-focus-visible/icon:translate-y-0" />
+      <svg
+        viewBox="0 0 24 24"
+        className="relative size-5 transition-transform duration-500 group-hover/icon:scale-110"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        {children}
+      </svg>
+    </a>
+  );
+}
+
 export default function FooterCircle() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start end", "end end"] });
@@ -138,23 +175,20 @@ export default function FooterCircle() {
           </Col>
 
           <Col title="Connect" i={3}>
-            <li>
-              <a href={site.instagram} target="_blank" rel="noreferrer" className={link}>
-                Instagram ↗
-                <Sweep />
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${site.email}`} className={link}>
-                Email
-                <Sweep />
-              </a>
-            </li>
-            <li>
-              <a href={site.whatsapp} target="_blank" rel="noreferrer" className={link}>
-                WhatsApp ↗
-                <Sweep />
-              </a>
+            <li className="flex gap-3">
+              <Social href={site.instagram} label="Instagram" external>
+                <rect x={3} y={3} width={18} height={18} rx={5} />
+                <circle cx={12} cy={12} r={4} />
+                <circle cx={17.5} cy={6.5} r={0.9} fill="currentColor" stroke="none" />
+              </Social>
+              <Social href={`mailto:${site.email}`} label="Email">
+                <rect x={3} y={5} width={18} height={14} rx={2.5} />
+                <path d="M3.5 7 12 13l8.5-6" />
+              </Social>
+              <Social href={site.whatsapp} label="WhatsApp" external>
+                <path d="M20.5 11.6a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.3-4.4a8.5 8.5 0 1 1 15.7-4.5Z" />
+                <path d="M9.2 8.6c.2-.4.5-.5.8-.5h.4l1 2.2-.7.9c.5 1.1 1.4 2 2.5 2.5l.9-.7 2.2 1v.4c0 .3-.1.6-.5.8-.6.4-1.4.5-2.1.3a6.6 6.6 0 0 1-4.4-4.4c-.2-.7-.1-1.5.3-2.1Z" />
+              </Social>
             </li>
           </Col>
         </div>
@@ -168,7 +202,7 @@ export default function FooterCircle() {
       {/* The wordmark rises letter by letter as you reach the bottom */}
       <div
         aria-hidden
-        className="pointer-events-none -mb-[0.14em] select-none overflow-hidden whitespace-nowrap text-center font-serif text-[clamp(3.5rem,19.5vw,20rem)] leading-[0.85] text-sand/[0.07]"
+        className="pointer-events-none -mb-[0.14em] select-none overflow-hidden whitespace-nowrap text-center font-serif text-[clamp(3rem,17vw,18rem)] leading-[0.85] text-sand/[0.07]"
       >
         {WORDMARK.map((ch, i) => (
           <Letter key={i} p={p} i={i} ch={ch} />
