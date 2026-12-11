@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
-import { ROLE_LABEL } from "@/lib/admin-data";
+import { ROLE_LABEL, can } from "@/lib/admin-data";
 import { logout } from "../login/actions";
 import Toaster from "./Toaster";
 
@@ -41,6 +41,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <Link href="/admin/inbox" className="py-3 text-earth/60 transition-colors hover:text-earth">
               Inbox
             </Link>
+            {can(admin.role, "team") && (
+              <Link href="/admin/team" className="py-3 text-earth/60 transition-colors hover:text-earth">
+                Team
+              </Link>
+            )}
             <Link href="/admin/account" className="py-3 text-earth/60 transition-colors hover:text-earth">
               Account
             </Link>
