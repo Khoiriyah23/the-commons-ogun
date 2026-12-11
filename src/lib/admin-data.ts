@@ -25,6 +25,7 @@ export type Submission = {
   notes: string | null;
   created_at: string;
   updated_at: string;
+  updated_by: string | null;
 };
 
 /* Labels match the questions on the public forms */
@@ -101,6 +102,35 @@ export function contactHref(v: string | null) {
   if (d.startsWith("0")) d = "234" + d.slice(1);
   return `https://wa.me/${d}`;
 }
+
+/* ---- Team roles ---- */
+export const ROLES = ["superadmin", "admin", "editor", "viewer"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const ROLE_LABEL: Record<Role, string> = {
+  superadmin: "Super admin",
+  admin: "Admin",
+  editor: "Editor",
+  viewer: "Viewer",
+};
+
+export const ROLE_NOTE: Record<Role, string> = {
+  superadmin: "Everything, including managing the team",
+  admin: "Full inbox: decide, write notes, export and delete",
+  editor: "Read, decide and write notes",
+  viewer: "Read only",
+};
+
+export const MAX_SUPERADMINS = 3;
+
+export type Permission = "decide" | "notes" | "export" | "delete" | "team";
+const PERMS: Record<Role, Permission[]> = {
+  superadmin: ["decide", "notes", "export", "delete", "team"],
+  admin: ["decide", "notes", "export", "delete"],
+  editor: ["decide", "notes"],
+  viewer: [],
+};
+export const can = (role: Role, p: Permission) => PERMS[role].includes(p);
 
 export const isUuid = (s: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);

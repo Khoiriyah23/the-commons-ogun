@@ -23,6 +23,10 @@ export default function SubmissionControls({
   notes,
   updated,
   reply,
+  updatedBy,
+  canDecide,
+  canNotes,
+  canDelete,
 }: {
   id: string;
   type: string;
@@ -31,6 +35,10 @@ export default function SubmissionControls({
   notes: string;
   updated: string;
   reply: string | null;
+  updatedBy: string | null;
+  canDecide: boolean;
+  canNotes: boolean;
+  canDelete: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -112,13 +120,14 @@ export default function SubmissionControls({
 
       <section>
         <p className="eyebrow text-earth/45">Status</p>
+        {!canDecide && <p className="mt-2 text-xs text-earth/50">Your role can view submissions but not change them.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           {STATUSES.map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => changeStatus(s)}
-              disabled={pending}
+              disabled={pending || !canDecide}
               aria-pressed={current === s}
               className={`rounded-full px-4 py-2 text-sm transition-colors disabled:cursor-wait ${current === s ? "bg-earth text-sand" : "ring-1 ring-earth/15 hover:text-clay hover:ring-clay"}`}
             >
@@ -137,15 +146,18 @@ export default function SubmissionControls({
           rows={5}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
+          readOnly={!canNotes}
           placeholder="Only admins see this."
           className="mt-3 w-full rounded-2xl bg-white/70 p-4 text-base outline-none ring-1 ring-earth/15 focus:ring-clay"
         />
         <div className="mt-3 flex items-center justify-between gap-4">
-          <span className="text-xs text-earth/45">{dirty ? "Unsaved changes" : `Last updated ${updated}`}</span>
+          <span className="text-xs text-earth/45">
+            {dirty ? "Unsaved changes" : `Last updated ${updated}${updatedBy ? ` by ${updatedBy}` : ""}`}
+          </span>
           <button
             type="button"
             onClick={saveNote}
-            disabled={!dirty || pending}
+            disabled={!dirty || pending || !canNotes}
             className="rounded-full bg-earth px-5 py-2 text-sm text-sand transition-colors hover:bg-clay disabled:bg-earth/20 disabled:text-earth/40"
           >
             {busy === "notes" ? "Saving…" : "Save notes"}
@@ -153,15 +165,17 @@ export default function SubmissionControls({
         </div>
       </section>
 
-      <section className="border-t border-earth/10 pt-6">
-        <button
-          type="button"
-          onClick={() => setConfirming(true)}
-          className="text-sm text-earth/50 underline-offset-4 transition-colors hover:text-clay hover:underline"
-        >
-          Delete submission
-        </button>
-      </section>
+      {canDelete && (
+        <section className="border-t border-earth/10 pt-6">
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="text-sm text-earth/50 underline-offset-4 transition-colors hover:text-clay hover:underline"
+          >
+            Delete submission
+          </button>
+        </section>
+      )}
 
       <AnimatePresence>
         {confirming && (

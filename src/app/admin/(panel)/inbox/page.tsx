@@ -12,13 +12,14 @@ import {
   type Submission,
 } from "@/lib/admin-data";
 import StatusPill from "../StatusPill";
+import { can } from "@/lib/admin-data";
 
 type Search = { type?: string; q?: string; status?: string; sort?: string };
 
 const SEARCHABLE = ["name", "contact", "email", "lga", "build", "why", "notes"];
 
 export default async function Inbox({ searchParams }: { searchParams: Promise<Search> }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const sp = await searchParams;
   const t = typeOf(sp.type);
   const status = STATUSES.find((s) => s === sp.status);
@@ -90,12 +91,14 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<Se
           >
             {oldest ? "Oldest first ↑" : "Newest first ↓"}
           </Link>
-          <a
-            href={`/admin/export?type=${t.key}`}
-            className="rounded-full bg-earth px-4 py-2 text-sm text-sand transition-colors hover:bg-clay"
-          >
-            Export CSV
-          </a>
+          {can(admin.role, "export") && (
+            <a
+              href={`/admin/export?type=${t.key}`}
+              className="rounded-full bg-earth px-4 py-2 text-sm text-sand transition-colors hover:bg-clay"
+            >
+              Export CSV
+            </a>
+          )}
         </div>
       </div>
 

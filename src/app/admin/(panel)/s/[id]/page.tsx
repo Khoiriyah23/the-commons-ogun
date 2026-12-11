@@ -5,9 +5,10 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { contactHref, formatDate, isUuid, primary, typeOf, type Submission } from "@/lib/admin-data";
 import StatusPill from "../../StatusPill";
 import SubmissionControls from "../../SubmissionControls";
+import { can } from "@/lib/admin-data";
 
 export default async function SubmissionPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { id } = await params;
   if (!isUuid(id)) notFound();
 
@@ -58,6 +59,10 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
           notes={r.notes ?? ""}
           updated={formatDate(r.updated_at)}
           reply={contactHref(r.contact ?? r.email)}
+          updatedBy={r.updated_by}
+          canDecide={can(admin.role, "decide")}
+          canNotes={can(admin.role, "notes")}
+          canDelete={can(admin.role, "delete")}
         />
       </div>
     </>

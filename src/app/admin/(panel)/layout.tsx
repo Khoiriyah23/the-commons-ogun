@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
+import { ROLE_LABEL } from "@/lib/admin-data";
 import { logout } from "../login/actions";
 import Toaster from "./Toaster";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  const email = await requireAdmin();
+  const admin = await requireAdmin({ allowPasswordChange: true });
 
   return (
     <div className="min-h-svh bg-sand text-earth">
@@ -20,7 +21,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <Link href="/" className="transition-colors hover:text-clay">
               ← View site
             </Link>
-            <span className="hidden md:inline">{email}</span>
+            <span className="hidden md:inline">
+              {admin.name ?? admin.email} · {ROLE_LABEL[admin.role]}
+            </span>
             <form action={logout}>
               <button className="rounded-full border border-sand/20 px-4 py-1.5 text-sand transition-colors hover:border-clay hover:text-clay">
                 Sign out
@@ -29,6 +32,21 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
+      {!admin.mustChange && (
+        <nav className="border-b border-earth/10">
+          <div className="mx-auto flex max-w-7xl gap-6 px-6 text-sm md:px-12">
+            <Link href="/admin" className="py-3 text-earth/60 transition-colors hover:text-earth">
+              Overview
+            </Link>
+            <Link href="/admin/inbox" className="py-3 text-earth/60 transition-colors hover:text-earth">
+              Inbox
+            </Link>
+            <Link href="/admin/account" className="py-3 text-earth/60 transition-colors hover:text-earth">
+              Account
+            </Link>
+          </div>
+        </nav>
+      )}
       <main className="mx-auto max-w-7xl px-6 py-10 md:px-12">
         <Toaster>{children}</Toaster>
       </main>

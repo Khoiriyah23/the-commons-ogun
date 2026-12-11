@@ -1,6 +1,9 @@
 // Server-only. Never import this into a "use client" component.
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
+import { getSupabase } from "@/lib/supabase";
+import { can, type Permission, type Role } from "@/lib/admin-data";
 
 export const ADMIN_COOKIE = "commons_admin";
 export const ADMIN_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
@@ -54,16 +57,68 @@ export async function readSession(token: string | undefined): Promise<string | n
     if (!ok) return null;
     const { email, exp } = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
     if (typeof email !== "string" || typeof exp !== "number" || exp < Date.now()) return null;
-    return adminEmails().includes(email.toLowerCase()) ? email : null;
+    return email.toLowerCase();
   } catch {
     return null;
   }
 }
 
-/* Call at the top of every admin page and admin action. */
-export async function requireAdmin() {
+export type Admin = {
+  id: string | null;
+  email: string;
+  name: string | null;
+  role: Role;
+  owner: boolean;
+  mustChange: boolean;
+};
+
+/* Who is signed in: a valid cookie AND (an active team member OR an owner email). Checked on every request. */
+export const getAdmin = cache(async (): Promise<Admin | null> => {
   const jar = await cookies();
   const email = await readSession(jar.get(ADMIN_COOKIE)?.value);
-  if (!email) redirect("/admin/login");
-  return email;
+  if (!email) return null;
+
+  const owner = adminEmails().includes(email);
+  const { data, error } = await getSupabase()
+    .from("admin_users")
+    .select("id, name, role, active, must_change_password")
+    .eq("email", email)
+    .maybeSingle();
+  if (error) console.error("[commons:admin]", error.message);
+
+  if (data?.active) {
+    return { id: data.id, email, name: data.name, role: data.role as Role, owner, mustChange: data.must_change_password };
+  }
+  // Owner key: always a super admin, even if the team table is mis-set
+  if (owner) return { id: data?.id ?? null, email, name: data?.name ?? null, role: "superadmin", owner, mustChange: false };
+  return null;
+});
+
+/* Pages: send signed-out people to login, temporary passwords to Account, and the wrong role to Overview. */
+export async function requireAdmin(opts: { need?: Permission; allowPasswordChange?: boolean } = {}) {
+  const admin = await getAdmin();
+  if (!admin) redirect("/admin/login");
+  if (admin.mustChange && !opts.allowPasswordChange) redirect("/admin/account?first=1");
+  if (opts.need && !can(admin.role, opts.need)) redirect("/admin");
+  return admin;
+}
+
+/* Actions and downloads: same checks, but return null instead of redirecting. */
+export async function adminFor(need?: Permission) {
+  const admin = await getAdmin();
+  if (!admin || admin.mustChange) return null;
+  if (need && !can(admin.role, need)) return null;
+  return admin;
+}
+
+export async function logActivity(
+  actor: string,
+  action: string,
+  target?: { type: string; id: string },
+  detail?: string,
+) {
+  const { error } = await getSupabase()
+    .from("admin_activity")
+    .insert({ actor, action, target_type: target?.type ?? null, target_id: target?.id ?? null, detail: detail ?? null });
+  if (error) console.error("[commons:admin] activity", error.message);
 }

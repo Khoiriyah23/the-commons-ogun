@@ -1,6 +1,5 @@
-import { cookies } from "next/headers";
 import { getSupabase } from "@/lib/supabase";
-import { ADMIN_COOKIE, readSession } from "@/lib/admin-auth";
+import { adminFor, logActivity } from "@/lib/admin-auth";
 import { TYPES, formatDate, typeOf } from "@/lib/admin-data";
 
 export const dynamic = "force-dynamic";
@@ -13,10 +12,8 @@ function cell(v: unknown) {
 }
 
 export async function GET(req: Request) {
-  const jar = await cookies();
-  if (!(await readSession(jar.get(ADMIN_COOKIE)?.value))) {
-    return new Response("Unauthorized", { status: 401 });
-  }
+  const admin = await adminFor("export");
+  if (!admin) return new Response("Not allowed", { status: 403 });
 
   const key = new URL(req.url).searchParams.get("type");
   if (!TYPES.some((t) => t.key === key)) return new Response("Unknown type", { status: 400 });
@@ -39,6 +36,7 @@ export async function GET(req: Request) {
       [formatDate(r.created_at), r.status, ...t.fields.map((f) => r[f.key]), r.notes].map(cell).join(","),
     ),
   ];
+  await logActivity(admin.email, "exported", { type: "submissions", id: t.key }, `${data.length} rows`);
   const date = new Date().toISOString().slice(0, 10);
 
   return new Response("\uFEFF" + lines.join("\r\n"), {
