@@ -10,6 +10,7 @@ const instrument = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://thecommons.vip"),
   title: "The Commons",
   description:
     "Every two months, young changemakers sit with people whose leadership and service have shaped communities across Oke Ogun.",
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body className="overflow-x-clip">{children}</body>
     </html>
   );
 }

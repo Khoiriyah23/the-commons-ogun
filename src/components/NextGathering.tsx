@@ -131,7 +131,7 @@ export default function NextGathering() {
   }
 
   return (
-    <section id="next" className="bg-earth text-sand">
+    <section id="next" className="overflow-x-clip bg-earth text-sand">
       <div className="mx-auto max-w-7xl px-6 pb-16 pt-28 md:px-12 md:pb-20 md:pt-40">
         <div className="grid items-center gap-16 lg:grid-cols-[1.05fr_1fr]">
           <div>
